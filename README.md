@@ -19,6 +19,10 @@ A local, single-user ticket watcher for [Star Cineplex](https://starcineplex.com
 - **Date-aware showtime alerts**: Checks Now Showing first, then scans listed showtime dates from `SHOWTIME_START_DATE`. The scan window is hardcoded to **10:00 AM–12:00 AM (midnight)**; eligible showtimes are ranked by closeness to `SHOWTIME_TARGET_TIME` (default 4:00 PM) and the best match is opened.
 - **Local Chrome booking assistance**: On a match, the monitor sends alerts, stops monitoring, and opens the official booking link in regular Chrome. The seat-assistant extension waits up to 2 seconds for Cloudflare verification, waits for the seat map to stabilize, confirms seat selections, and tries the most central available block from `booking.config.json`. If no seat block is available, it tries the next configured branch. Verification, sign-in, seat review, and payment remain manual.
 
+## Dashboard preview
+
+![Star Cineplex Ticket Tracker local dashboard](assets/dashboard-screenshot.jpeg)
+
 ## Prerequisites
 
 - **Node.js** v24 or higher recommended
