@@ -4,7 +4,7 @@ A local, single-user ticket watcher for [Star Cineplex](https://starcineplex.com
 
 > This is an unofficial personal project and is not affiliated with or endorsed by Star Cineplex. See [Disclaimer](#disclaimer).
 
-![Star Cineplex Ticket Tracker terminal setup wizard](assets/tui-screenshot.webp)
+![Star Cineplex Ticket Tracker overview](assets/tui-screenshot.webp)
 
 ## Features
 
