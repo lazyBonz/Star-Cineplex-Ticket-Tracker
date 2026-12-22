@@ -1,0 +1,23 @@
+{
+  "name": "star-cineplex-ticket-tracker",
+  "version": "1.0.0",
+  "description": "Local Star Cineplex ticket watcher with notifications and Chrome seat handoff",
+  "scripts": {
+    "setup": "node tracker-tui.mjs",
+    "resume": "node tracker-tui.mjs --resume",
+    "new": "node tracker-tui.mjs --new",
+    "install-browsers": "npx playwright install chromium",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": ["cineplex", "tickets", "watcher", "booking", "automation"],
+  "author": "Mahir Afnan",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "playwright": "^1.65.2"
+  }
+}

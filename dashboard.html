@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Star Cineplex Tracker</title>
+  <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Oxanium:wght@500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #060a08;
+      --glass-panel: rgba(7, 15, 11, 0.3);
+      --glass-cell: rgba(5, 12, 9, 0.33);
+      --glass-hover: rgba(24, 54, 39, 0.3);
+      --ink-primary: #eef6f1;
+      --ink-secondary: #b6cac0;
+      --ink-muted: #7f968b;
+      --border: rgba(140, 188, 164, 0.26);
+      --border-strong: rgba(140, 188, 164, 0.44);
+      --emerald: #26995d;
+      --emerald-bright: #43d688;
+      --emerald-tint: rgba(38, 153, 93, 0.22);
+      --emerald-tint-hover: rgba(46, 184, 112, 0.36);
+      --status-watching: #43d688;
+      --status-scanning: #76f0ae;
+      --status-stopped: #9cb3a8;
+      --status-error: #eb6570;
+
+      --font-display: "Oxanium", sans-serif;
+      --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      color: var(--ink-primary);
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(rgba(5, 10, 8, 0.24), rgba(5, 10, 8, 0.38)),
+        url('/assets/dashboard-background.png') center / cover fixed no-repeat,
+        var(--bg-base);
+      color: var(--ink-primary);
+    }
+
+    .shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 32px 64px;
+      text-shadow: 0 1px 2px rgba(3, 7, 5, 0.9);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--glass-panel);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      font: 500 11px/1.4 var(--font-mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .brand-mark::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--emerald-bright);
+    }
+
+    #clock {
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .session-clock {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .title-row {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: end;
+      gap: 32px;
+      margin-top: 20px;
+      padding: 32px 28px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--glass-panel);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--emerald-bright);
+      font: 600 11px/1.4 var(--font-mono);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: clamp(36px, 5.5vw, 60px);
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+    }
+
+    .lede {
+      max-width: 520px;
+      margin: 14px 0 0;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .masthead-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    button {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 184px;
+      padding: 14px 24px;
+      border: 1px solid var(--emerald-bright);
+      border-radius: 2px;
+      background: var(--emerald-tint);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #f2fff8;
+      font: 700 12px/1 var(--font-mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 2px rgba(3, 7, 5, 0.9);
+      cursor: pointer;
+      transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease,
+        transform 90ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--emerald-tint-hover);
+      border-color: #76f0ae;
+      color: #ffffff;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--emerald-bright);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      background: var(--glass-cell);
+      border-color: var(--border);
+      color: var(--ink-muted);
+      cursor: not-allowed;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 20px 0 24px;
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--glass-panel);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      background: var(--glass-cell);
+      color: var(--ink-secondary);
+      font: 600 11px/1 var(--font-mono);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: border-color 180ms ease, color 180ms ease;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: currentColor;
+    }
+
+    .pill.watching {
+      border-color: rgba(67, 214, 136, 0.55);
+      color: var(--status-watching);
+    }
+
+    .pill.scanning {
+      border-color: rgba(118, 240, 174, 0.75);
+      color: var(--status-scanning);
+    }
+
+    .pill.scanning .dot {
+      animation: pulse-frame 1.1s steps(2, end) infinite;
+    }
+
+    .pill.stopped {
+      border-color: rgba(156, 179, 168, 0.45);
+      color: var(--status-stopped);
+    }
+
+    @keyframes pulse-frame {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    #updated-text {
+      font: 400 11px/1.4 var(--font-mono);
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--glass-panel);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timing-card {
+      grid-column: span 5;
+    }
+
+    .target-card {
+      grid-column: span 7;
+    }
+
+    .movies-card {
+      grid-column: span 5;
+    }
+
+    .activity-card {
+      grid-column: span 7;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 {
+      margin: 0;
+      font: 600 12px/1.2 var(--font-display);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-primary);
+    }
+
+    .section-index {
+      color: var(--ink-muted);
+      font: 500 10px/1 var(--font-mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* Next Scan Hero Module */
+    .big-time {
+      margin: 4px 0 8px;
+      color: var(--emerald-bright);
+      font: 600 clamp(44px, 5.5vw, 62px)/0.95 var(--font-display);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .subtle {
+      color: var(--ink-secondary);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .progress {
+      height: 4px;
+      margin: 22px 0 18px;
+      border: 1px solid var(--border);
+      background: var(--glass-cell);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: var(--emerald-bright);
+      transition: width 350ms linear;
+    }
+
+    .window-meta {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 4px;
+    }
+
+    .window-meta .subtle {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    #showtime-window,
+    #showtime-target,
+    #showtime-start-date {
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    /* Translucent Booking Target Matrix */
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .datum {
+      min-width: 0;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--glass-cell);
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .datum:hover {
+      background: var(--glass-hover);
+      border-color: var(--border-strong);
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink-muted);
+      font: 500 10px/1.3 var(--font-mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .value {
+      display: block;
+      overflow-wrap: anywhere;
+      color: var(--ink-primary);
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    /* Translucent Watchlist & Dispatch Log */
+    .movie-list,
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .movie-item {
+      position: relative;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--emerald-bright);
+      border-radius: 2px;
+      background: var(--glass-cell);
+      color: var(--ink-primary);
+      font-size: 14px;
+      line-height: 1.45;
+      transition:
+        border-color 140ms ease,
+        background-color 140ms ease,
+        padding-left 140ms ease;
+    }
+
+    .movie-item:hover {
+      border-color: var(--border-strong);
+      border-left-color: #76f0ae;
+      background: var(--glass-hover);
+      padding-left: 18px;
+    }
+
+    .log-entry {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 16px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--glass-cell);
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .log-entry:hover {
+      background: var(--glass-hover);
+      border-color: var(--border-strong);
+    }
+
+    .log-time {
+      flex: 0 0 84px;
+      color: #ffffff;
+      font: 500 11px/1.5 var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-message {
+      color: var(--ink-secondary);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      padding: 14px;
+      border: 1px dashed var(--border);
+      border-radius: 2px;
+      background: var(--glass-cell);
+      color: var(--ink-muted);
+      font: 400 12px/1.5 var(--font-mono);
+    }
+
+    .error {
+      min-height: 20px;
+      margin-top: 18px;
+      color: var(--status-error);
+      font: 500 12px/1.5 var(--font-mono);
+    }
+
+    .footnote {
+      margin-top: 24px;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: var(--glass-panel);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink-muted);
+      font: 400 11px/1.4 var(--font-mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .credit {
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: none;
+    }
+
+    .credit-link {
+      color: var(--emerald-bright);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .credit-link:hover,
+    .credit-link:focus-visible {
+      color: var(--ink-primary);
+      border-bottom-color: var(--emerald-bright);
+      text-shadow: 0 0 12px rgba(67, 214, 136, 0.55);
+      outline: none;
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        padding: 20px 18px 44px;
+      }
+
+      .title-row {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 24px 20px;
+      }
+
+      .masthead-controls {
+        align-items: stretch;
+      }
+
+      .masthead-controls button {
+        width: 100%;
+      }
+
+      .timing-card,
+      .target-card,
+      .movies-card,
+      .activity-card {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .topbar,
+      .status-line,
+      .footnote {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .target-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .log-entry {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .log-time {
+        flex: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <span class="brand-mark">STAR CINEPLEX  TICKET TRACKER</span>
+      <span id="clock">--:--:--</span>
+    </header>
+
+    <section class="title-row" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">SHOWTIME MONITOR</p>
+        <h1 id="page-title">Ticket watch</h1>
+        <p class="lede">Local telemetry for your active ticket watcher. Seat selection and checkout remain in Chrome.</p>
+      </div>
+      <div class="masthead-controls">
+        <button id="check-button" type="button" disabled>Check now</button>
+      </div>
+    </section>
+
+    <div class="status-line">
+      <span id="status-pill" class="pill"><span class="dot"></span><span id="status-text">Connecting</span></span>
+      <span id="session-text" class="pill watching session-clock">Session 00:00:00</span>
+      <span id="updated-text" class="subtle">Waiting for tracker state…</span>
+    </div>
+
+    <section class="grid">
+      <article class="card timing-card">
+        <div class="section-heading">
+          <h2>Next scan</h2>
+          <span class="section-index"></span>
+        </div>
+        <div id="countdown" class="big-time">--:--</div>
+        <div id="timer-hint" class="subtle">Waiting for next scan schedule.</div>
+        <div class="progress" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+        <div class="window-meta">
+          <div class="subtle">Scanning <span id="showtime-window">5:00–8:00 PM</span>, closest to <span id="showtime-target">4:00 PM</span>.</div>
+          <div class="subtle" id="start-date-note" hidden>Scanning dates from <span id="showtime-start-date"></span>.</div>
+        </div>
+      </article>
+
+      <article class="card target-card">
+        <div class="section-heading">
+          <h2>Booking target</h2>
+          <span class="section-index"></span>
+        </div>
+        <div class="target-grid">
+          <div class="datum"><span class="label">Branch</span><span id="branch" class="value">—</span></div>
+          <div class="datum"><span class="label">Hall</span><span id="hall" class="value">—</span></div>
+          <div class="datum"><span class="label">Alert channels</span><span id="alerts" class="value">—</span></div>
+          <div class="datum"><span class="label">Scan interval</span><span id="interval" class="value">—</span></div>
+        </div>
+      </article>
+
+      <article class="card movies-card">
+        <div class="section-heading">
+          <h2>Movie filters</h2>
+          <span class="section-index"></span>
+        </div>
+        <ul id="movie-list" class="movie-list"><li class="empty">Loading selected movies…</li></ul>
+      </article>
+
+      <article class="card activity-card">
+        <div class="section-heading">
+          <h2>Activity stream</h2>
+          <span class="section-index"></span>
+        </div>
+        <ul id="log-list" class="log-list"><li class="empty">No activity recorded yet.</li></ul>
+      </article>
+    </section>
+
+    <div id="error-message" class="error" role="status" aria-live="polite"></div>
+
+    <footer class="footnote">
+      <span>LOCAL WATCHER DAEMON</span>
+      <span class="credit">Developed by <a class="credit-link" href="https://github.com/lazyBonz" target="_blank" rel="noopener noreferrer">Mahir Afnan</a></span>
+      <span>CHROME SEAT HANDOFF</span>
+    </footer>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let currentState;
+    let lastUpdated = 0;
+    let sessionStartedAt = 0;
+    let sessionEndedAt = null;
+
+    function setText(id, value) {
+      $(id).textContent = value;
+    }
+
+    function formatElapsed(ms) {
+      const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      return [hours, minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':');
+    }
+
+    function updateSessionClock() {
+      if (!sessionStartedAt) return;
+      const elapsed = (sessionEndedAt || Date.now()) - sessionStartedAt;
+      setText('session-text', `Session ${formatElapsed(elapsed)}`);
+    }
+
+    function renderList(id, values, emptyText, className) {
+      const list = $(id);
+      list.replaceChildren();
+      if (!values.length) {
+        const empty = document.createElement('li');
+        empty.className = 'empty';
+        empty.textContent = emptyText;
+        list.append(empty);
+        return;
+      }
+
+      for (const value of values) {
+        const item = document.createElement('li');
+        item.className = className;
+        if (typeof value === 'string') {
+          item.textContent = value;
+        } else {
+          const time = document.createElement('span');
+          time.className = 'log-time';
+          time.textContent = value.time;
+          const message = document.createElement('span');
+          message.className = 'log-message';
+          message.textContent = value.message;
+          item.append(time, message);
+        }
+        list.append(item);
+      }
+    }
+
+    function updateCountdown() {
+      if (!currentState) return;
+      const fill = $('progress-fill');
+      if (currentState.status !== 'watching' || !currentState.nextRunAt) {
+        setText('countdown', currentState.status === 'scanning' ? 'ACTIVE' : '—');
+        setText('timer-hint', currentState.status === 'scanning' ? 'A scan is currently running.' : 'No further scans are scheduled.');
+        fill.style.width = currentState.status === 'scanning' ? '100%' : '0%';
+        return;
+      }
+      const remaining = Math.max(0, Math.ceil((currentState.nextRunAt - Date.now()) / 1000));
+      const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
+      const seconds = String(remaining % 60).padStart(2, '0');
+      setText('countdown', `${minutes}:${seconds}`);
+      setText('timer-hint', currentState.burstMode
+        ? 'Burst window active — next check is sooner'
+        : 'Until the next scheduled check');
+      const total = (currentState.nextIntervalMinutes || currentState.intervalMinutes) * 60;
+      const progress = total ? Math.max(0, Math.min(100, (1 - remaining / total) * 100)) : 0;
+      fill.style.width = `${progress}%`;
+    }
+
+    function render(state) {
+      currentState = state;
+      lastUpdated = Date.now();
+      sessionStartedAt = state.sessionStartedAt || 0;
+      sessionEndedAt = state.sessionEndedAt || null;
+      setText('branch', state.branch);
+      setText('hall', state.hall);
+      setText('alerts', state.alerts.length ? state.alerts.join(' / ') : 'None');
+      const burstNote = state.burstWindow
+        ? ` · burst ${state.burstWindow}${state.burstMode ? ' (active)' : ''}`
+        : '';
+      setText('interval', `${String(state.intervalMinutes).padStart(2, '0')} min${burstNote}`);
+      setText('showtime-window', state.showtimeWindow || '5:00–8:00 PM');
+      setText('showtime-target', state.showtimeTarget || '4:00 PM');
+      setText('showtime-start-date', state.showtimeStartDate || '');
+      $('start-date-note').hidden = !state.showtimeStartDate;
+      setText('status-text', state.status.toUpperCase());
+      $('status-pill').className = `pill ${state.status}`;
+      $('check-button').disabled = state.status !== 'watching';
+      $('check-button').textContent = state.status === 'scanning' ? 'Scan in progress…' : 'Check now';
+      $('error-message').textContent = '';
+      setText('updated-text', `Updated ${new Date(lastUpdated).toLocaleTimeString()}`);
+      renderList('movie-list', state.movies, 'No selected movies.', 'movie-item');
+      renderList('log-list', state.logs.map((log) => {
+        const match = log.match(/^\[([^\]]+)\]\s*(.*)$/);
+        return { time: match ? match[1] : '', message: match ? match[2] : log };
+      }), 'No activity recorded yet.', 'log-entry');
+      updateSessionClock();
+      updateCountdown();
+    }
+
+    async function refreshState() {
+      try {
+        const response = await fetch('/api/state', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Tracker returned HTTP ${response.status}`);
+        render(await response.json());
+      } catch (error) {
+        setText('status-text', 'DISCONNECTED');
+        $('status-pill').className = 'pill stopped';
+        $('error-message').textContent = `Cannot reach the tracker: ${error.message}`;
+      }
+    }
+
+    $('check-button').addEventListener('click', async () => {
+      $('check-button').disabled = true;
+      $('error-message').textContent = '';
+      try {
+        const response = await fetch('/api/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || `Tracker returned HTTP ${response.status}`);
+        await refreshState();
+      } catch (error) {
+        await refreshState();
+        $('error-message').textContent = error.message;
+      }
+    });
+
+    setInterval(() => setText('clock', new Date().toLocaleTimeString()), 1000);
+    setInterval(updateSessionClock, 1000);
+    setInterval(refreshState, 2000);
+    setInterval(updateCountdown, 1000);
+    refreshState();
+  </script>
+</body>
+</html>

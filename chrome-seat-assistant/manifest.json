@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Star Cineplex Seat Assistant",
+  "version": "1.1.0",
+  "description": "Selects configured seats on Star Cineplex seat maps when the local tracker opens a booking.",
+  "permissions": [],
+  "host_permissions": [
+    "https://starcineplex.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://starcineplex.com/shows/*/seats*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

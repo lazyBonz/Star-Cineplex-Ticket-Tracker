@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Environment variables (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Local tracker configuration
+tracker.config.json
+booking.config.json
+
+# Logs and debug output
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+debug.log*
+
+# Test and build artifacts
+coverage/
+test-results/
+playwright-report/
+.cache/
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
